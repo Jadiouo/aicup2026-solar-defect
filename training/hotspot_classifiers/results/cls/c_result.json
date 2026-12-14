@@ -1,0 +1,21 @@
+{
+ "name": "c",
+ "gpu": "Tesla T4",
+ "torch": "2.8.0+cu128",
+ "models": [
+  {
+   "seed": 0,
+   "train_sec": 181.5721070766449,
+   "gpu_peak_gib": 2.349905014038086,
+   "fp16_max_abs_logit_diff": 0.05859375,
+   "bytes": 55688287
+  },
+  {
+   "seed": 1,
+   "train_sec": 165.92187237739563,
+   "gpu_peak_gib": 2.408158302307129,
+   "fp16_max_abs_logit_diff": 0.052734375,
+   "bytes": 55688287
+  }
+ ]
+}

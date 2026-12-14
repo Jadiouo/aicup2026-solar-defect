@@ -1,0 +1,10 @@
+{
+ "name": "F2A_full_s1",
+ "gpu": "Tesla T4",
+ "torch": "2.6.0+cu124",
+ "train_sec": 1166.8135960102081,
+ "wall_sec": 1201.6722612380981,
+ "fp16_max_abs_prob_diff": 0.003715008497238159,
+ "fp16_spearman": 0.99999911289098,
+ "bytes": 55710574
+}

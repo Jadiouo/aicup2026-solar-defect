@@ -1,0 +1,74 @@
+{
+ "M0_s0": {
+  "n": 600,
+  "spearman": 0.9999949860899858,
+  "max_abs_diff": 0.002424687147140503,
+  "mean_abs_diff": 4.0825747419148684e-05,
+  "weights": "original/t4/runs/M0_s0/last.pt",
+  "scores": "original/t4/runs/M0_s0/test_scores.parquet",
+  "array": "original/t4/test_crop.npy"
+ },
+ "M1_s0": {
+  "n": 600,
+  "spearman": 0.9999948472000052,
+  "max_abs_diff": 0.003987789154052734,
+  "mean_abs_diff": 6.147327803773805e-05,
+  "weights": "original/t4/runs/M1_s0/last.pt",
+  "scores": "original/t4/runs/M1_s0/test_scores.parquet",
+  "array": "original/t4/test_img.npy"
+ },
+ "PU15_s0": {
+  "n": 600,
+  "spearman": 0.9999946110879427,
+  "max_abs_diff": 0.002085566520690918,
+  "mean_abs_diff": 9.411181235918775e-05,
+  "weights": "original/nnpu_rect/runs/PU15_s0/last.pt",
+  "scores": "original/nnpu_rect/runs/PU15_s0/test_scores.parquet",
+  "array": "original/t4/test_crop.npy"
+ },
+ "PU15_s1": {
+  "n": 600,
+  "spearman": 0.9999919305179217,
+  "max_abs_diff": 0.0023876428604125977,
+  "mean_abs_diff": 8.61623339005746e-05,
+  "weights": "original/nnpu_rect/runs/PU15_s1/last.pt",
+  "scores": "original/nnpu_rect/runs/PU15_s1/test_scores.parquet",
+  "array": "original/t4/test_crop.npy"
+ },
+ "RECT_s0": {
+  "n": 600,
+  "spearman": 0.9999956944282294,
+  "max_abs_diff": 0.002217113971710205,
+  "mean_abs_diff": 5.033368506701663e-05,
+  "weights": "original/nnpu_rect/runs/RECT_s0/last.pt",
+  "scores": "original/nnpu_rect/runs/RECT_s0/test_scores.parquet",
+  "array": "original/nnpu_rect/pack_rect/test_rect.npy"
+ },
+ "RECT_s1": {
+  "n": 600,
+  "spearman": 0.9999955833160649,
+  "max_abs_diff": 0.002516120672225952,
+  "mean_abs_diff": 3.972792546846904e-05,
+  "weights": "original/nnpu_rect/runs/RECT_s1/last.pt",
+  "scores": "original/nnpu_rect/runs/RECT_s1/test_scores.parquet",
+  "array": "original/nnpu_rect/pack_rect/test_rect.npy"
+ },
+ "ctx_i_s0": {
+  "n": 600,
+  "spearman": 0.9999945694177388,
+  "max_abs_diff": 0.0033611655235290527,
+  "mean_abs_diff": 3.896117050317116e-05,
+  "weights": "original/school/ctx_i_s0/last.pt",
+  "scores": "original/school/ctx_i_s0/test_scores.parquet",
+  "array": "original/ctx_pack/test_ctx.npy"
+ },
+ "ctx_i_s1": {
+  "n": 600,
+  "spearman": 0.9999947777531176,
+  "max_abs_diff": 0.0016123056411743164,
+  "mean_abs_diff": 3.080087844864465e-05,
+  "weights": "original/school/ctx_i_s1/last.pt",
+  "scores": "original/school/ctx_i_s1/test_scores.parquet",
+  "array": "original/ctx_pack/test_ctx.npy"
+ }
+}

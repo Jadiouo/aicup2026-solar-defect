@@ -1,0 +1,17 @@
+{
+ "rows": 10444,
+ "exact_rows": 9907,
+ "inexact_rows": 537,
+ "fmed_v0_equal_exactframes": 1.0,
+ "fmed_v0_equal_inexactframes": 1.0,
+ "fmed_v0_maxdiff_inexact": 0.0,
+ "fmed_v1_equal_exactframes": 1.0,
+ "fmed_v1_equal_inexactframes": 1.0,
+ "fmed_v1_maxdiff_inexact": 0.0,
+ "fmed_v2_equal_exactframes": 1.0,
+ "fmed_v2_equal_inexactframes": 0.8957169459962756,
+ "fmed_v2_maxdiff_inexact": 1.0,
+ "fmed_v3_equal_exactframes": 1.0,
+ "fmed_v3_equal_inexactframes": 0.9329608938547486,
+ "fmed_v3_maxdiff_inexact": 1.0
+}

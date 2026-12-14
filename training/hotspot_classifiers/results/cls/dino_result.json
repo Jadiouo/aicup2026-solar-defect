@@ -1,0 +1,21 @@
+{
+ "name": "dino",
+ "gpu": "Tesla T4",
+ "torch": "2.8.0+cu128",
+ "models": [
+  {
+   "seed": 0,
+   "train_sec": 199.66238451004028,
+   "gpu_peak_gib": 1.1994562149047852,
+   "fp16_max_abs_logit_diff": 0.05859375,
+   "bytes": 43209503
+  },
+  {
+   "seed": 1,
+   "train_sec": 192.6525480747223,
+   "gpu_peak_gib": 1.2012262344360352,
+   "fp16_max_abs_logit_diff": 0.0703125,
+   "bytes": 43209503
+  }
+ ]
+}

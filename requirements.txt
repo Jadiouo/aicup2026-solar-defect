@@ -1,0 +1,9 @@
+# CPU 環境：後處理鏈（final/build_submission.py）與評分輔助。Python 3.12（開發與驗證用 3.12.3）。
+# 安裝：python3.12 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
+numpy==2.5.4
+pandas==3.0.6
+pyarrow==26.0.0
+scipy==1.18.1
+scikit-learn==1.9.1
+shapely==2.2.0
+opencv-python-headless==5.0.0.93

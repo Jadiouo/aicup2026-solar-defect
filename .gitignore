@@ -1,0 +1,19 @@
+# 競賽資料、外部資料、執行產物與環境
+data/
+/data
+/work
+/outputs
+work/
+runs/
+outputs/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# 權重（體積大，改由 weights/README.md 的下載連結取得；SHA256SUMS 與各資料夾 README 仍進版本庫）
+weights/**/*.pt
+*.pt
+weights/.cache/
+.ipynb_checkpoints/
+.DS_Store

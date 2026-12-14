@@ -1,0 +1,8 @@
+/code/train20.py:10: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  TP=torch.from_numpy(LD(D+'train_patch.npy')); TF=torch.from_numpy(np.load(D+'train_fmed.npy')); Y=torch.tensor(meta.y.values).float()
+step 0/976 loss 0.7252 25s
+step 200/976 loss 0.0773 37s
+step 400/976 loss 0.0743 49s
+step 600/976 loss 0.0537 62s
+step 800/976 loss 0.0395 75s
+step 0/162 loss 0.5199 0s

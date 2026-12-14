@@ -1,0 +1,21 @@
+{
+ "name": "vits",
+ "gpu": "Tesla T4",
+ "torch": "2.8.0+cu128",
+ "models": [
+  {
+   "seed": 0,
+   "train_sec": 178.98069024085999,
+   "gpu_peak_gib": 0.9598312377929688,
+   "fp16_max_abs_logit_diff": 0.208984375,
+   "bytes": 43305871
+  },
+  {
+   "seed": 1,
+   "train_sec": 173.9285614490509,
+   "gpu_peak_gib": 1.004748821258545,
+   "fp16_max_abs_logit_diff": 0.146484375,
+   "bytes": 43305871
+  }
+ ]
+}

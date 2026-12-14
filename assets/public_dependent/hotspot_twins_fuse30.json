@@ -1,0 +1,133 @@
+{
+ "description": "FUSE 排序前 30 框（Public 影像內、底檔沒選成 hotspot 的偽色框）加 hotspot 分身",
+ "groups": [
+  {
+   "id": "H1",
+   "op": "H",
+   "select": {
+    "objects": [
+     {
+      "image_key": "test/IR/image/test_636.jpg",
+      "obj_idx": 29
+     },
+     {
+      "image_key": "test/IR/image/test_542.jpg",
+      "obj_idx": 10
+     },
+     {
+      "image_key": "test/IR/image/test_404.jpg",
+      "obj_idx": 98
+     },
+     {
+      "image_key": "test/IR/image/test_557.jpg",
+      "obj_idx": 10
+     },
+     {
+      "image_key": "test/IR/image/test_589.jpg",
+      "obj_idx": 34
+     },
+     {
+      "image_key": "test/IR/image/test_542.jpg",
+      "obj_idx": 69
+     },
+     {
+      "image_key": "test/IR/image/test_501.jpg",
+      "obj_idx": 54
+     },
+     {
+      "image_key": "test/IR/image/test_589.jpg",
+      "obj_idx": 50
+     },
+     {
+      "image_key": "test/IR/image/test_542.jpg",
+      "obj_idx": 85
+     },
+     {
+      "image_key": "test/IR/image/test_542.jpg",
+      "obj_idx": 111
+     },
+     {
+      "image_key": "test/IR/image/test_219.jpg",
+      "obj_idx": 60
+     },
+     {
+      "image_key": "test/IR/image/test_093.jpg",
+      "obj_idx": 72
+     },
+     {
+      "image_key": "test/IR/image/test_630.jpg",
+      "obj_idx": 14
+     },
+     {
+      "image_key": "test/IR/image/test_351.jpg",
+      "obj_idx": 4
+     },
+     {
+      "image_key": "test/IR/image/test_105.jpg",
+      "obj_idx": 28
+     },
+     {
+      "image_key": "test/IR/image/test_637.jpg",
+      "obj_idx": 37
+     },
+     {
+      "image_key": "test/IR/image/test_351.jpg",
+      "obj_idx": 19
+     },
+     {
+      "image_key": "test/IR/image/test_013.jpg",
+      "obj_idx": 102
+     },
+     {
+      "image_key": "test/IR/image/test_521.jpg",
+      "obj_idx": 108
+     },
+     {
+      "image_key": "test/IR/image/test_564.jpg",
+      "obj_idx": 7
+     },
+     {
+      "image_key": "test/IR/image/test_219.jpg",
+      "obj_idx": 49
+     },
+     {
+      "image_key": "test/IR/image/test_201.jpg",
+      "obj_idx": 85
+     },
+     {
+      "image_key": "test/IR/image/test_197.jpg",
+      "obj_idx": 6
+     },
+     {
+      "image_key": "test/IR/image/test_501.jpg",
+      "obj_idx": 61
+     },
+     {
+      "image_key": "test/IR/image/test_351.jpg",
+      "obj_idx": 26
+     },
+     {
+      "image_key": "test/IR/image/test_542.jpg",
+      "obj_idx": 30
+     },
+     {
+      "image_key": "test/IR/image/test_542.jpg",
+      "obj_idx": 74
+     },
+     {
+      "image_key": "test/IR/image/test_168.jpg",
+      "obj_idx": 51
+     },
+     {
+      "image_key": "test/IR/image/test_168.jpg",
+      "obj_idx": 22
+     },
+     {
+      "image_key": "test/IR/image/test_197.jpg",
+      "obj_idx": 2
+     }
+    ]
+   }
+  }
+ ]
+}

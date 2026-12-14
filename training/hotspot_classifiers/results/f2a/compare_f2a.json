@@ -1,0 +1,42 @@
+{
+ "seeds": {
+  "0": {
+   "spearman": 0.9325880950249457,
+   "max_abs_diff": 0.9981908798217773,
+   "spearman_gray": 0.9567620493571902,
+   "gray_top300_overlap": 230
+  },
+  "1": {
+   "spearman": 0.9435637831034407,
+   "max_abs_diff": 0.9813359975814819,
+   "spearman_gray": 0.966741907536451,
+   "gray_top300_overlap": 224
+  },
+  "2": {
+   "spearman": 0.9360055361489958,
+   "max_abs_diff": 0.914054811000824,
+   "spearman_gray": 0.9567460528479348,
+   "gray_top300_overlap": 227
+  },
+  "3": {
+   "spearman": 0.955249516462158,
+   "max_abs_diff": 0.9477653503417969,
+   "spearman_gray": 0.9671558306944973,
+   "gray_top300_overlap": 213
+  },
+  "4": {
+   "spearman": 0.9235472162426418,
+   "max_abs_diff": 0.9923275113105774,
+   "spearman_gray": 0.9495777772841133,
+   "gray_top300_overlap": 227
+  }
+ },
+ "mean5": {
+  "spearman": 0.9867746700421911,
+  "spearman_gray": 0.9919492898137001,
+  "gray_top300_overlap": 259,
+  "gray_top100": 87
+ },
+ "orig_s0_vs_s1_gray_top300": 222,
+ "n_gray": 11112
+}

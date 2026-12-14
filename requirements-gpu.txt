@@ -1,0 +1,19 @@
+# GPU 環境：偵測器訓練與推論、熱斑分類器、自訓 CNN、nnPU／RECT。含 requirements.txt 的全部套件。
+# 安裝（CUDA 12.x 的 Linux，Colab 的 T4 也適用）：
+#   python -m pip install -r requirements.txt
+#   python -m pip install -r requirements-gpu.txt
+# 版本說明：偵測器與後處理（CPU 驗證）用下列版本；Modal 上訓練分類器時用 torch 2.8.0、timm 1.0.20（見 ENVIRONMENT.md）。
+torch==2.14.1
+torchvision==0.29.1
+timm==1.0.30
+ultralytics==8.4.175
+transformers==5.19.0
+bert-score==0.3.13
+ImageHash==4.3.2
+lightgbm==4.7.0
+networkx==3.6.1
+matplotlib==3.11.2
+PyYAML==6.0.3
+tqdm==4.70.1
+pillow==12.3.0
+scikit-image==0.26.0   # detection/infer_raw_detections.py 的 --with-contour 需要

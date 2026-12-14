@@ -1,0 +1,21 @@
+{
+ "name": "cnx112",
+ "gpu": "Tesla T4",
+ "torch": "2.8.0+cu128",
+ "models": [
+  {
+   "seed": 0,
+   "train_sec": 331.313196182251,
+   "gpu_peak_gib": 2.406907081604004,
+   "fp16_max_abs_logit_diff": 0.0625,
+   "bytes": 55700875
+  },
+  {
+   "seed": 1,
+   "train_sec": 331.6523377895355,
+   "gpu_peak_gib": 2.409043312072754,
+   "fp16_max_abs_logit_diff": 0.0625,
+   "bytes": 55700875
+  }
+ ]
+}

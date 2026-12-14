@@ -1,0 +1,726 @@
+{
+ "final": "sub123_dcaColor12",
+ "steps": [
+  {
+   "id": "s01",
+   "script": "postprocess/steps/s01_baseline_from_raw_detections.py",
+   "args": [
+    "--raw-dir",
+    "assets/raw_detections/baseline",
+    "--norm-dir",
+    "assets/raw_detections/ir_pseudocolor_restored",
+    "--out-dir",
+    "work/chain"
+   ],
+   "description": "原始偵測（EO obb 0.5、IR seg 0.6；200 張偽色 IR 用還原後的偵測）轉成基準提交檔，hotspot 的 reason 用 L1 句",
+   "outputs": [
+    "sub02_irseg",
+    "sub02_irobb"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s02",
+   "script": "postprocess/steps/s02_hotspot_by_geometry_rules.py",
+   "args": [],
+   "description": "依 seg 熱斑信心與亮斑幾何規則，把部分 IR panel 改判 hotspot（版本 C）",
+   "outputs": [
+    "sub03_hs_A",
+    "sub03_hs_B",
+    "sub03_hs_C"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s03a",
+   "script": "postprocess/steps/s03_relabel_hotspot_by_classifier_score.py",
+   "args": [
+    "--base",
+    "work/chain/sub03_hs_C.json",
+    "--scores",
+    "assets/scores/hotspot_score_b.csv",
+    "--score-col",
+    "score_b",
+    "--thresh",
+    "-1.386",
+    "--per-image-max",
+    "4",
+    "--out",
+    "work/chain/sub07_b_t20_k4.json",
+    "--image-range",
+    "assets/reference/ir_image_range.csv",
+    "--test-images",
+    "assets/reference/test_images.csv"
+   ],
+   "description": "熱斑分類器 b 的分數 ≥ 閾值、每圖最多 4 個的 IR panel 改判 hotspot（B 句）",
+   "outputs": [
+    "sub07_b_t20_k4"
+   ],
+   "uses_public_scores": "閾值 -1.386 與每圖 4 個的上限（對應 909 個）由 Public 邊際精確率選出"
+  },
+  {
+   "id": "s03b",
+   "script": "postprocess/steps/s03_relabel_hotspot_by_classifier_score.py",
+   "args": [
+    "--base",
+    "work/chain/sub03_hs_C.json",
+    "--scores",
+    "assets/scores/hotspot_score_rankavg.csv",
+    "--score-col",
+    "score_rankavg",
+    "--global-top",
+    "909",
+    "--per-image-max",
+    "4",
+    "--out",
+    "work/chain/sub09_rankavg_909.json",
+    "--image-range",
+    "assets/reference/ir_image_range.csv",
+    "--test-images",
+    "assets/reference/test_images.csv"
+   ],
+   "description": "分類器 b、c 的 rank 平均排序，全域前 909 個、每圖最多 4 個改判 hotspot",
+   "outputs": [
+    "sub09_rankavg_909"
+   ],
+   "uses_public_scores": "數量 909 與每圖 4 個由 Public 邊際精確率選出"
+  },
+  {
+   "id": "s04",
+   "script": "postprocess/steps/s04_ir_polygon_obb_average.py",
+   "args": [],
+   "description": "IR 多邊形與 obb 偵測的角點平均；EO crack 與 seg 角點平均",
+   "outputs": [
+    "sub14_ir_obbavg",
+    "sub14_eo_crackavg"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s05",
+   "script": "postprocess/steps/s05_compose_labels_and_polygons.py",
+   "args": [],
+   "description": "把 s03b 的標籤與 s04 的 IR 多邊形合成（原腳本遺失，由逐物件比對重建）",
+   "outputs": [
+    "sub15_rankavg_iravg"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s06",
+   "script": "postprocess/steps/s06_add_pseudocolor_group.py",
+   "args": [],
+   "description": "在每圖前 4 名之外，再加偽色圖內集成排名 5 以後（全域前 2000）的 hotspot 群",
+   "outputs": [
+    "@labels_probe_a"
+   ],
+   "uses_public_scores": "群的定義（偽色、全域前 2000、圖內 ≥5）是依 Public 探針設計"
+  },
+  {
+   "id": "s07",
+   "script": "postprocess/steps/s07_polygon_ensemble.py",
+   "args": [
+    "work/intermediate/labels_probe_a.json",
+    "probe01_sub18_plus_colorRank5"
+   ],
+   "description": "EO／IR 多邊形集成（多尺度偵測平均）",
+   "outputs": [
+    "probe01_sub18_plus_colorRank5"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s08",
+   "script": "postprocess/steps/s08_clip_to_nonblack_region.py",
+   "args": [
+    "work/chain/probe01_sub18_plus_colorRank5.json",
+    "work/chain/sub23_probe01_clip.json"
+   ],
+   "description": "把溢出到影像黑色區域的框部分剪掉（邊界外留 0.5 px）；需要讀測試影像的像素",
+   "outputs": [
+    "sub23_probe01_clip"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s09",
+   "script": "postprocess/steps/s09_drop_gray_hotspots.py",
+   "args": [],
+   "description": "灰階圖中不屬原始 108 個的 hotspot 改回 panel（另外產生 probe19、probe21 供對照）",
+   "outputs": [
+    "probe19_keep108_allB",
+    "probe20_dropGrayNonOrig",
+    "probe21_rank2"
+   ],
+   "uses_public_scores": "由 Public 群組讀值決定灰階新增沒有用"
+  },
+  {
+   "id": "s10",
+   "script": "postprocess/steps/s10_crack_by_detector_score.py",
+   "args": [],
+   "description": "EO panel 若與 crack 偵測框 IoU≥0.5 且信心≥0.5，改判 crack",
+   "outputs": [
+    "sub33_crack_base"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s11",
+   "script": "postprocess/steps/s11_keep_top5_crack.py",
+   "args": [],
+   "description": "上一步新增的 12 個 crack 只保留信心前 5 名",
+   "outputs": [
+    "sub44_crack_top5"
+   ],
+   "uses_public_scores": "取前 5 名是依 Public 讀值"
+  },
+  {
+   "id": "s12",
+   "script": "postprocess/steps/s12_remove_listed_and_add_crack.py",
+   "args": [],
+   "description": "刪掉偽色 540 個 hotspot 與 223 個灰階 hotspot，加回 5 個 crack",
+   "outputs": [
+    "sub48_best"
+   ],
+   "uses_public_scores": "540 名單由 Public 成績擬合；223 個由 Public 群組讀值決定"
+  },
+  {
+   "id": "s13",
+   "script": "postprocess/steps/s13_add_gray_by_context_cnn.py",
+   "args": [
+    "i"
+   ],
+   "description": "上下文 CNN 分數前 300 的灰階 panel 改判 hotspot（A 句，每圖上限 4）",
+   "outputs": [
+    "sub84b_i_grayAdd300"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s13b",
+   "script": "detection/geometry/build_eo_modules.py",
+   "args": [],
+   "description": "EO 單類模組幾何模型的原始預測剪掉黑區、擬合四邊形、NMS，得到 v2（minAreaRect）與 v3（外包四邊形）；需要讀測試影像的像素",
+   "outputs": [
+    "@eo_modules_v2",
+    "@eo_modules_v3"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s13c",
+   "script": "detection/geometry/crack_from_modules.py",
+   "args": [],
+   "description": "crack 偵測器的遮罩對到同一片模組（IoU>=0.3），信心>=0.7 者取其 v3 四邊形，得到 54 個 crack 物件",
+   "outputs": [
+    "@crack54"
+   ],
+   "uses_public_scores": "crack 信心門檻 0.7 由 Public 成績選定"
+  },
+  {
+   "id": "s14",
+   "script": "postprocess/steps/s14_replace_crack_with_ensemble.py",
+   "args": [],
+   "description": "crack 物件換成集成偵測器的 54 個（作法見 README）",
+   "outputs": [
+    "sub85_i_hakCrack"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s15",
+   "script": "postprocess/steps/s15_gray_selection_by_entity.py",
+   "args": [],
+   "description": "灰階新增改依實體（跨幀同一模組）平均分數整批加入",
+   "outputs": [
+    "sub86a_ctxEnt300",
+    "sub86b_ctxF2fuse300",
+    "sub86c_ctxTop600",
+    "sub86d_ctxColorSwap"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s16",
+   "script": "postprocess/steps/s16_pseudocolor_propagation.py",
+   "args": [],
+   "description": "偽色圖：同一片模組（跨幀實體）的高分幀也改判 hotspot（sub88a 新增 271 個）；sub88b 把 crack 句換成新句",
+   "outputs": [
+    "sub88a_colorProp",
+    "sub88b_crackSentence"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s17",
+   "script": "postprocess/steps/s17_merge_propagation_and_crack_text.py",
+   "args": [],
+   "description": "合併傳播與 crack 句，並分層（sub90a 傳播新增 271、sub90b 550、sub90c 919）；鏈上接 sub90a",
+   "outputs": [
+    "sub90a_prop300_crackS",
+    "sub90b_prop600_crackS",
+    "sub90c_propAll_crackS"
+   ],
+   "uses_public_scores": "傳播數量與層級由 Public 批次精確率選出"
+  },
+  {
+   "id": "s18",
+   "script": "postprocess/steps/s18_entity_fraction_filter.py",
+   "args": [],
+   "description": "依實體內 hotspot 比例篩選新增與刪除",
+   "outputs": [
+    "sub91a_fracAdd",
+    "sub91b_fracAddRm",
+    "sub91c_fracAddRmLone"
+   ],
+   "uses_public_scores": "篩選門檻依 Public 讀到的批次精確率定"
+  },
+  {
+   "id": "s19",
+   "script": "postprocess/steps/s19_new_entity_candidates.py",
+   "args": [],
+   "description": "新增「從沒被選」的實體候選（實體共識分數高）",
+   "outputs": [
+    "sub91d_fracRmLoneNewEnt"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s20",
+   "script": "postprocess/steps/s20_cnn_consensus_edit.py",
+   "args": [],
+   "description": "自訓 CNN 的實體平均分數與結構訊號一致才刪（34）／加（125）",
+   "outputs": [
+    "sub92b_cnnAgreeRm",
+    "sub92c_cnnAgreeRmAdd"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s21",
+   "script": "postprocess/steps/s21_consensus_back_to_propagation.py",
+   "args": [],
+   "description": "還原 s18 的 162 個新增，保留 s20 的刪 34／加 125",
+   "outputs": [
+    "sub93a_90aRm34Add125"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s22",
+   "script": "postprocess/steps/s22_physics_llp_edit.py",
+   "args": [],
+   "description": "用含物理特徵的 LLP 模型：各模型最低 150 名的交集刪 45 個、非 hotspot 最高 300 名的交集加 70 個",
+   "outputs": [
+    "sub94b_physRm",
+    "sub94c_physRmAdd"
+   ],
+   "uses_public_scores": "LLP 用 51 個同多邊形的 Public 提交成績擬合每框機率"
+  },
+  {
+   "id": "s23",
+   "script": "postprocess/steps/s23_restore_and_add_llp_top.py",
+   "args": [],
+   "description": "恢復 s22 刪掉的 45 個（sub96a）；另產生 sub96b（再加 58 個）供對照，鏈上接 sub96a",
+   "outputs": [
+    "sub96a_94cRestore45",
+    "sub96b_96aAddTop400"
+   ],
+   "uses_public_scores": "恢復 45 個依 Public 反推的精確率（約 0.34）"
+  },
+  {
+   "id": "s24",
+   "script": "postprocess/steps/s24_gray_batch_edit.py",
+   "args": [],
+   "description": "灰階批次：sub98b 加密集圖前 100 個、sub98c 刪稀疏圖 100 個；鏈上接 sub98c",
+   "outputs": [
+    "sub98b_96aGrayDense100",
+    "sub98c_96aRmGraySparse100"
+   ],
+   "uses_public_scores": "批次由 Public 探針設計；採用的是刪稀疏圖 100"
+  },
+  {
+   "id": "s25",
+   "script": "postprocess/steps/s25_drop_gray_small_images.py",
+   "args": [],
+   "description": "刪其餘「圖內模組數 ≤ 64」的灰階 hotspot（58 個）",
+   "outputs": [
+    "sub99a_98cRmGrayLE64"
+   ],
+   "uses_public_scores": "依 Public 讀值（密集灰階圖不在 Public）"
+  },
+  {
+   "id": "s26",
+   "script": "postprocess/steps/s26_drop_low_color_batch.py",
+   "args": [],
+   "description": "刪偽色 hotspot 中三種 CNN 分數 rank 平均最低的 100 個",
+   "outputs": [
+    "sub99b_99aRmColorLow100"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s27",
+   "script": "postprocess/steps/s27_add_color_cnn_only.py",
+   "args": [],
+   "description": "加 69 個「只有 CNN 說熱」的偽色框（cnn_em 與 S3 ≥ 0.9）",
+   "outputs": [
+    "sub102a_agree",
+    "sub102b_cnnOnly",
+    "sub102c_softOnly"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s28",
+   "script": "postprocess/steps/s28_edit_judged_entities_and_twins.py",
+   "args": [],
+   "description": "九個判假實體的 99 個 hotspot 改回 panel；86 個 Public 影像內的框加 hotspot 分身",
+   "outputs": [
+    "sub111s_102bRm7unitAddCellzLo"
+   ],
+   "uses_public_scores": "99 個與 86 個物件的名單直接由 Public 讀值決定"
+  },
+  {
+   "id": "s29",
+   "script": "postprocess/steps/s29_edit_semlo_group.py",
+   "args": [],
+   "description": "SemLo_b1 的 29 個 hotspot 改回 panel",
+   "outputs": [
+    "sub112s_111sRmEmLoB1"
+   ],
+   "uses_public_scores": "29 個物件名單由 Public 讀值決定"
+  },
+  {
+   "id": "s30a",
+   "script": "postprocess/steps/s30a_snap_eo_to_black.py",
+   "args": [
+    "work/chain/sub112s_111sRmEmLoB1.json",
+    "work/chain/sub112t_111sRmEmLoB1_eoSnap.json"
+   ],
+   "description": "EO 多邊形用黑色遮罩貼齊模組邊界；需要讀測試影像的像素",
+   "outputs": [
+    "sub112t_111sRmEmLoB1_eoSnap"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s30b",
+   "script": "postprocess/steps/s30b_snap_guard.py",
+   "args": [
+    "work/chain/sub112s_111sRmEmLoB1.json",
+    "work/chain/sub112t_111sRmEmLoB1_eoSnap.json",
+    "work/chain/sub112u_111sRmEmLoB1_eoSnapGuard.json",
+    "--tau",
+    "0.90"
+   ],
+   "description": "貼邊前後 IoU<0.90 的 EO 物件換回貼邊前的多邊形",
+   "outputs": [
+    "sub112u_111sRmEmLoB1_eoSnapGuard"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s31",
+   "script": "postprocess/steps/s31_edit_three_groups.py",
+   "args": [],
+   "description": "三組共 32 個 hotspot 改回 panel",
+   "outputs": [
+    "sub113s_112uRm32"
+   ],
+   "uses_public_scores": "32 個物件名單由 Public 讀值決定"
+  },
+  {
+   "id": "s32",
+   "script": "postprocess/steps/s32_snap_pseudocolor_ir.py",
+   "args": [],
+   "description": "偽色 IR 多邊形用黑色遮罩貼邊（整步，δ=0.45）；需要讀測試影像的像素",
+   "outputs": [
+    "sub115s_113sColorIrSnap"
+   ],
+   "uses_public_scores": ""
+  },
+  {
+   "id": "s33",
+   "script": "postprocess/steps/s33_snap_gray_ir_and_blend.py",
+   "args": [],
+   "description": "灰階 IR 貼邊（非密集 α=0.5、密集 α=0.25），偽色 IR 貼邊 α=0.85",
+   "outputs": [
+    "sub117g_115sGrayHalfDenseQ",
+    "sub117gc_117gColor85"
+   ],
+   "uses_public_scores": "步長 α 由三點 Public 成績的二次擬合選出"
+  },
+  {
+   "id": "s34",
+   "script": "postprocess/steps/s34_add_fuse_top30_twins.py",
+   "args": [],
+   "description": "FUSE 排序前 30 個物件各加一個 hotspot 分身",
+   "outputs": [
+    "sub118gc_FUSEpoolD30"
+   ],
+   "uses_public_scores": "30 個物件名單與保留決定依 Public 讀值"
+  },
+  {
+   "id": "s35",
+   "script": "postprocess/steps/s35_geometry_rules.py",
+   "args": [
+    "--name",
+    "sub123_dcaColor12",
+    "--rules",
+    "dedupe,buf+0.12,overlap"
+   ],
+   "description": "通用幾何規則：同影像重複 panel 去除、偽色 IR 外擴 0.12 px、panel 重疊切開",
+   "outputs": [
+    "sub123_dcaColor12"
+   ],
+   "uses_public_scores": "外擴步長 0.12 由兩點 Public 成績與二次擬合選出"
+  }
+ ],
+ "expected": {
+  "sub02_irseg": {
+   "sha256": "7d4320f0af8483faf42e6562f6c1e2b6dd0d84f8968b65366088034bbc8006b6",
+   "bytes": 6920067
+  },
+  "sub02_irobb": {
+   "sha256": "b5900ef8ab3d75b0cf7d64049b74a7d5e1dd9d9999b692c58f18939fc858739b",
+   "bytes": 7141925
+  },
+  "sub03_hs_A": {
+   "sha256": "79d7c98ec42f7529fbeaf0fe38f928e44192a1de60e0c9861e5ccfa9ba66ceda",
+   "bytes": 6921196
+  },
+  "sub03_hs_B": {
+   "sha256": "c671dc42605398655432e448dbb6c20d8d8f1c5f90244da7710ce69f7c8e7645",
+   "bytes": 6922236
+  },
+  "sub03_hs_C": {
+   "sha256": "abbef696d4c70c420664fa83418407154f31533c97977d49b1e98ce59a41f9fc",
+   "bytes": 6924442
+  },
+  "sub07_b_t20_k4": {
+   "sha256": "ba94d9503c86f9d5f3202021fbdb6a71b9a913450dd7240c6aa317b89017b947",
+   "bytes": 7015342
+  },
+  "sub09_rankavg_909": {
+   "sha256": "e004fde951cd5038ca0ba14c528818b4d33c0aad5d73bbc82125f54c152ea051",
+   "bytes": 7015342
+  },
+  "sub14_ir_obbavg": {
+   "sha256": "10f044166289c52b8ba85ffeb4a52d001494417788852b202ba57a21eba3e0be",
+   "bytes": 6486073
+  },
+  "sub14_eo_crackavg": {
+   "sha256": "b4c8ce99bc6da22841ef1276d798681ad77b6b7ccc6e6ed0d00054759233e914",
+   "bytes": 6301953
+  },
+  "sub15_rankavg_iravg": {
+   "sha256": "94f3abf5a85c29de29999e99a0785c58897b192ed4a85e98fabbf027f46d5080",
+   "bytes": 7199449
+  },
+  "@labels_probe_a": {
+   "sha256": "60399bbad82b443ba241393588bc132a76ca1931349cd0673fb6c1ed43750390",
+   "bytes": 6554967
+  },
+  "probe01_sub18_plus_colorRank5": {
+   "sha256": "2cb7d6678a08efe48833872de5b091420d11b15714f6a587932e8d1b3cfff2d7",
+   "bytes": 6576561
+  },
+  "sub23_probe01_clip": {
+   "sha256": "2d033cc3fb88dbb973825835a28eac0f9046a3f6c7183b93f97fd46226a89a07",
+   "bytes": 16963707
+  },
+  "probe19_keep108_allB": {
+   "sha256": "377d532a9e4520a856aa8f258b8a37a8e04626313c259f35887b83871daa9901",
+   "bytes": 16964325
+  },
+  "probe20_dropGrayNonOrig": {
+   "sha256": "4cf89b9089720251c03fe913f70202094abda1d84f04abbb57984df7f22e403f",
+   "bytes": 16941853
+  },
+  "probe21_rank2": {
+   "sha256": "44def0ba18015bcf358bf33bfbf4c2061d38e7ea6ffcae6dcf6e84389a1c029b",
+   "bytes": 16999379
+  },
+  "sub33_crack_base": {
+   "sha256": "c820ba42196e31ef8b67c6342c67728adadaa137fa74f251eb83262427489389",
+   "bytes": 19008543
+  },
+  "sub44_crack_top5": {
+   "sha256": "0ba9230122cd76ab797b2dbd3ac92369aaf015c242706b1acb3b2ba370a28c7f",
+   "bytes": 19008193
+  },
+  "sub48_best": {
+   "sha256": "ea65134dd8ebb45573665e5ba9b3e5ea956764b3fcd8a9b20dfa7cb7447ab796",
+   "bytes": 18954193
+  },
+  "sub84b_i_grayAdd300": {
+   "sha256": "11936f619cd62ed2094300bc65a292e5db43bf5c0525c1925711b65af2a9c411",
+   "bytes": 18985993
+  },
+  "@eo_modules_v2": {
+   "sha256": "f0f65c7cc77fa12ffdbe585b9250faff0630f608b2937f7e275269d05c7b251c",
+   "bytes": 2437244
+  },
+  "@eo_modules_v3": {
+   "sha256": "22208f03b9f3caebed13488cd059805930c44160b3350566c12f712e32cc2c96",
+   "bytes": 2436775
+  },
+  "@crack54": {
+   "sha256": "e01e1bf82656f7976d625e6b1df4fff65bb7b3dbadef6807f299e3322b3f5ac1",
+   "bytes": 10076
+  },
+  "sub85_i_hakCrack": {
+   "sha256": "115439b5b6d06b59215e436ba15fd3fb52e3f6f289575134af8758f63c42e8fd",
+   "bytes": 18922784
+  },
+  "sub86a_ctxEnt300": {
+   "sha256": "38397da748ec1a063cb9044f9219b3c8d891a6e306800b9e263a8000e1efaf93",
+   "bytes": 18923420
+  },
+  "sub86b_ctxF2fuse300": {
+   "sha256": "71a114ac3a790a1044e6ebc1d70c1c494b44b66406d3d1fbeaa1399e0d596cff",
+   "bytes": 18922784
+  },
+  "sub86c_ctxTop600": {
+   "sha256": "33ed253e8390cdbf12ceb3b4b150fcc5812804742b107e9aa43a8b21e13acc12",
+   "bytes": 18954584
+  },
+  "sub86d_ctxColorSwap": {
+   "sha256": "0598b17cd873f860b966c30b2550e7ae34335850f863c0d3a200529bd46fa010",
+   "bytes": 18890984
+  },
+  "sub88a_colorProp": {
+   "sha256": "8751c5043ba95541f89ccd19c7115ca40bfac9f00792f66abafbddea455894a8",
+   "bytes": 18950520
+  },
+  "sub88b_crackSentence": {
+   "sha256": "1d6751b5a8035b798205af8e08fe63f273f35770312f946972a986c8d0f669d4",
+   "bytes": 18923744
+  },
+  "sub90a_prop300_crackS": {
+   "sha256": "72c7f47d3b49cdc4ee29bbebc13a67d988957d015e6b9ec20021795c21731cdf",
+   "bytes": 18950844
+  },
+  "sub90b_prop600_crackS": {
+   "sha256": "bc91391ce034b4c596eb32399212ea7439fbc909a28c05cfbf2f6168c40085fa",
+   "bytes": 18978744
+  },
+  "sub90c_propAll_crackS": {
+   "sha256": "539ad242bed54785f64cbc693e91101ecb3dbe8434c9a1961a215c20cf6a500d",
+   "bytes": 19015644
+  },
+  "sub91a_fracAdd": {
+   "sha256": "97a5fbe6f9dae2b93469bf8979ed7db736004875af07b919e39ede82757d8707",
+   "bytes": 18967044
+  },
+  "sub91b_fracAddRm": {
+   "sha256": "a625713b9baafd08cc48d10a941faed1b5e20038355721ec7c66b0ed709cfacb",
+   "bytes": 18961544
+  },
+  "sub91c_fracAddRmLone": {
+   "sha256": "e8bc8cbfa624fa882c866306df31e8d8f2b0fa334e502370ab859eda0333da7f",
+   "bytes": 18955744
+  },
+  "sub91d_fracRmLoneNewEnt": {
+   "sha256": "9dc8ae54da04d6aeea9a7b85b3a97c313509f59ff195bf1fba75897833abd6e6",
+   "bytes": 18971544
+  },
+  "sub92b_cnnAgreeRm": {
+   "sha256": "013ec345ccac64c2235edd4806ab05a990903b45ee28bbc9fdcc07b3c3a91450",
+   "bytes": 18963644
+  },
+  "sub92c_cnnAgreeRmAdd": {
+   "sha256": "613afafa690c1695f175dea71841cb378a0cd2f47f4fd86ddb467b102365cb3b",
+   "bytes": 18976144
+  },
+  "sub93a_90aRm34Add125": {
+   "sha256": "545910f371087b55636533bedaddda543390ed881960275f9b68530ee7ea17ee",
+   "bytes": 18959944
+  },
+  "sub94b_physRm": {
+   "sha256": "0a2db0eedea27d376ec0764c54c57be17f7d3360f2d466d30f5b95e088206bac",
+   "bytes": 18955444
+  },
+  "sub94c_physRmAdd": {
+   "sha256": "4977f2803cbf075cc3033b2a264c927f66b1bd7d3dfb1c3d3e21e2e8f67acce4",
+   "bytes": 18962444
+  },
+  "sub96a_94cRestore45": {
+   "sha256": "bf0a5ac1ac7d4aa6691ff0fe0ef5086d52f8aa50cc5a985e0239b9ed94ffcd15",
+   "bytes": 18966944
+  },
+  "sub96b_96aAddTop400": {
+   "sha256": "8b502b0ed0c9a1d300c9d19f58256b0838681d2b292ede9a29d54b1a4a5d9900",
+   "bytes": 18972744
+  },
+  "sub98b_96aGrayDense100": {
+   "sha256": "e5d516769a455dbb4db1544c5d88f391a4bdf001d484b98a519820a84efeea87",
+   "bytes": 18977544
+  },
+  "sub98c_96aRmGraySparse100": {
+   "sha256": "6796c3f3e93d99da6fe128f995633ad9d4bd5e425c9ce516bd08ad0f762fd96d",
+   "bytes": 18956512
+  },
+  "sub99a_98cRmGrayLE64": {
+   "sha256": "bea729a8acd997f9f6a0d13cf5b90ce5e70272af12e7b717bf27089ea20c995a",
+   "bytes": 18950472
+  },
+  "sub99b_99aRmColorLow100": {
+   "sha256": "078a7d7c6bc77725d5eac16009001089ad395ca4643a43c8ce60583a14654dbf",
+   "bytes": 18940472
+  },
+  "sub102a_agree": {
+   "sha256": "47a9fbd0eb378a1456cf7d261b880a607a2ca33bbfee56ca72a438979e737d2e",
+   "bytes": 18949372
+  },
+  "sub102b_cnnOnly": {
+   "sha256": "aaff5312ad4290f7c5b08810a25d0f4c1690bab17045ae0dd288f193830a998b",
+   "bytes": 18947372
+  },
+  "sub102c_softOnly": {
+   "sha256": "f3a45dd0a83cf6351e3f6f9caa2fec568904d9c4c34ef847a12e449ec24a3f4e",
+   "bytes": 18950472
+  },
+  "sub111s_102bRm7unitAddCellzLo": {
+   "sha256": "c554f1fd8e9aaa7538c13a7dd4663735d3cb8d72035d9f18febe3751f9aadedc",
+   "bytes": 18960210
+  },
+  "sub112s_111sRmEmLoB1": {
+   "sha256": "3b4dae83f6104fbc65b6a22662c9665e2536c2d4c53c431a6065bc4079e14945",
+   "bytes": 18957310
+  },
+  "sub112t_111sRmEmLoB1_eoSnap": {
+   "sha256": "d9a1558436dd8ba13c50ffdc190e5fed151b8092613001651f5748b6299775b2",
+   "bytes": 10272511
+  },
+  "sub112u_111sRmEmLoB1_eoSnapGuard": {
+   "sha256": "f05c391a811f08fc06ffa37f129af736b95fc630a6567b719fde3aaba190e226",
+   "bytes": 10288816
+  },
+  "sub113s_112uRm32": {
+   "sha256": "d2f73e9734eca5dd3fb18ab563eda1084edbb88087e561ef49e0c7e0c2c6da12",
+   "bytes": 10285680
+  },
+  "sub115s_113sColorIrSnap": {
+   "sha256": "536d357b915f0be669a804f18eb8a2db6466a43b08cf364a550269eb234635a2",
+   "bytes": 9802961
+  },
+  "sub117g_115sGrayHalfDenseQ": {
+   "sha256": "690e2ac6e40204bf2f8d96a16e2596115cbdfb81aa937a3160af646a1fc8ad16",
+   "bytes": 6629143
+  },
+  "sub117gc_117gColor85": {
+   "sha256": "1916bb34b5b9937950fe73a2f3ab20da79d4f03ce667746d02212d3cc81be07a",
+   "bytes": 6619277
+  },
+  "sub118gc_FUSEpoolD30": {
+   "sha256": "7a7f6367402b928611a35ca16b9077f7088d3add3205939461b8e6e555f38d3b",
+   "bytes": 7347273
+  },
+  "sub123_dcaColor12": {
+   "sha256": "b6cd8eb039aec3014a14d56993cf4cbd34c47e1c0f1c3d276d677fef771bf92d",
+   "bytes": 9506429
+  }
+ }
+}

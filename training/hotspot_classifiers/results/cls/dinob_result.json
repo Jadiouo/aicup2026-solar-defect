@@ -1,0 +1,21 @@
+{
+ "name": "dinob",
+ "gpu": "Tesla T4",
+ "torch": "2.8.0+cu128",
+ "models": [
+  {
+   "seed": 0,
+   "train_sec": 411.2419638633728,
+   "gpu_peak_gib": 2.677536964416504,
+   "fp16_max_abs_logit_diff": 0.05859375,
+   "bytes": 171299605
+  },
+  {
+   "seed": 1,
+   "train_sec": 403.29286313056946,
+   "gpu_peak_gib": 2.675217628479004,
+   "fp16_max_abs_logit_diff": 0.10546875,
+   "bytes": 171299605
+  }
+ ]
+}
